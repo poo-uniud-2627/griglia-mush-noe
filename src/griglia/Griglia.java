@@ -14,32 +14,45 @@ import java.util.List;
  */
 public class Griglia<T> {
     // scrivete qui i campi che vi servono
+    private int rig; //numero righe
+    private int col; //numero colonne
+    private List<T> lgriglia = new ArrayList<>(); 
 
     /**
      * Una griglia con tutte le caselle vuote. Se righe < 1 o colonne < 1 lancia IllegalArgumentException.
      */
     public Griglia(int righe, int colonne) {
-        // scrivete qui
+        if (righe < 1 || colonne < 1) {
+            throw new IllegalArgumentException("righe e colonne devono essere almeno 1");
+        }
+        rig = righe;
+        col = colonne;
+        for (int i = 0; i < rig*col; i++){
+            lgriglia.add(null);
+        }
     }
 
     /** Quante righe ha la griglia. */
     public int getRighe() {
-        return 0; // scrivete qui
+        return rig; // scrivete qui
     }
 
     /** Quante colonne ha la griglia. */
     public int getColonne() {
-        return 0; // scrivete qui
+        return col; // scrivete qui
     }
 
     /** Vero se la casella (riga, colonna) è dentro la griglia. */
     public boolean isDentro(int riga, int colonna) {
-        return false; // scrivete qui
+        return riga >= 0 && riga < rig && colonna >= 0 && colonna < col; //scrivere qui
     }
 
     /** Il valore nella casella, null se è vuota. Se la casella è fuori lancia IllegalArgumentException. */
     public T get(int riga, int colonna) {
-        return null; // scrivete qui
+        if (!isDentro(riga, colonna)) {
+            throw new IllegalArgumentException("La casella deve essere all'interno della griglia");
+        }
+        return lgriglia.get(riga*col + colonna); // scrivete qui
     }
 
     /**
@@ -47,22 +60,39 @@ public class Griglia<T> {
      * lancia IllegalArgumentException e non cambia niente.
      */
     public void metti(int riga, int colonna, T valore) {
-        // scrivete qui
+        if (!isDentro(riga, colonna)) {
+            throw new IllegalArgumentException("La casella deve essere all'interno della griglia");
+        }
+        if (valore == null) {
+            throw new IllegalArgumentException("Il valore non può essere null");
+        }
+        lgriglia.set(riga * col + colonna, valore);
     }
 
     /** Svuota la casella (se era già vuota non cambia niente). Se è fuori lancia IllegalArgumentException. */
     public void svuota(int riga, int colonna) {
-        // scrivete qui
+        if (!isDentro(riga, colonna)) {
+            throw new IllegalArgumentException("La casella deve essere all'interno della griglia");
+        }
+        lgriglia.set(riga*col + colonna, null); // scrivete qui
     }
 
     /** Vero se la casella è vuota. Se è fuori lancia IllegalArgumentException. */
     public boolean isVuota(int riga, int colonna) {
-        return true; // scrivete qui
+        if (!isDentro(riga, colonna)) {
+            throw new IllegalArgumentException("La casella deve essere all'interno della griglia");
+        }
+        return lgriglia.get(riga*col + colonna) == null; // scrivete qui
     }
 
     /** Vero se nessuna casella è vuota. */
     public boolean isPiena() {
-        return false; // scrivete qui
+        for (int i = 0; i < rig*col; i++){
+            if (lgriglia.get(i) == null){
+                return false;
+            }
+        }
+        return true; // scrivete qui
     }
 
     /**
@@ -71,7 +101,14 @@ public class Griglia<T> {
      * griglia. Se la riga è fuori lancia IllegalArgumentException.
      */
     public List<T> riga(int riga) {
-        return null; // scrivete qui
+        if (!isDentro(riga, 0)) {
+            throw new IllegalArgumentException("La riga deve essere all'interno della griglia");
+        }
+        List<T> vriga = new ArrayList<>();
+        for (int i = 0; i < col; i++){
+            vriga.add(lgriglia.get(riga*col + i));
+        }
+        return vriga; // scrivete qui
     }
 
     /**
@@ -79,7 +116,14 @@ public class Griglia<T> {
      * per riga. Se la colonna è fuori lancia IllegalArgumentException.
      */
     public List<T> colonna(int colonna) {
-        return null; // scrivete qui
+        if (!isDentro(0, colonna)) {
+            throw new IllegalArgumentException("La colonna deve essere all'interno della griglia");
+        }
+        List<T> vcolonna = new ArrayList<>();
+        for (int i = 0; i < rig; i++){
+            vcolonna.add(lgriglia.get(i*col + colonna));
+        }
+        return vcolonna; // scrivete qui
     }
 
     /**
@@ -88,7 +132,24 @@ public class Griglia<T> {
      * (righe - 1, colonne - 1) e quella da (0, colonne - 1) a (righe - 1, 0).
      */
     public List<List<T>> linee() {
-        return null; // scrivete qui
+        List<List<T>> vvlinee = new ArrayList<>(); 
+        for (int i = 0; i < rig; i++){
+            vvlinee.add(riga(i));
+        }
+        for (int i = 0; i < col; i++){
+            vvlinee.add(colonna(i));
+        }
+        if (rig==col){
+            List<T> vdiag = new ArrayList<>();
+            List<T> vodiag = new ArrayList<>();
+            for (int i = 0; i < col; i++){
+                vdiag.add(get(i,i));
+                vodiag.add(get(i, col-i-1));
+            }
+            vvlinee.add(vdiag);
+            vvlinee.add(vodiag);
+        }
+        return vvlinee;// scrivete qui
     }
 
     /**
@@ -99,6 +160,23 @@ public class Griglia<T> {
      * Esempio: in una Griglia<Segno>, tris() è il segno che ha fatto tris, o null se nessuno l'ha fatto.
      */
     public T tris() {
+        List<List<T>> vvlinee = linee();
+        for (int i = 0; i < vvlinee.size(); i++){
+            List<T> vlinea = vvlinee.get(i);
+            T first = vlinea.get(0);
+            boolean tutti = true;
+            if (first!=null){
+                for (int j = 0; j < vlinea.size(); j++){
+                    if (!first.equals(vlinea.get(j))){
+                        tutti = false;
+                        break;
+                    }
+                }
+                if (tutti){
+                    return first;
+                }
+            }
+        }
         return null; // scrivete qui
     }
 
